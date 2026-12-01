@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>YOU</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #121214; --grey: #808085; --soft: #a3a3a8; --line: #e3e3e8; --tint: #f4f4f7;
+    --lav: #e9e5fc; --lavdeep: #b9b0f2;
+    --pad-top: max(env(safe-area-inset-top), 16px);
+    --pad-bottom: max(env(safe-area-inset-bottom), 20px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  body {
+    font-family: "Nunito Sans", "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink); background: #ececf0; -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center; align-items: flex-start; min-height: 100%;
+  }
+  #app {
+    width: 100%; max-width: 430px; min-height: 100dvh; background: #fff; position: relative;
+    display: flex; flex-direction: column; overflow-x: clip;
+  }
+  @media (min-width: 600px) { body { padding: 24px 0; } #app { min-height: 844px; height: 844px; border-radius: 32px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.07); overflow-y: auto; } }
+  /* the YOU wordmark and the Best self bar stay pinned to the top while the screen scrolls */
+  .top { position: sticky; top: 0; z-index: 5; background: #fff; padding-bottom: 8px; flex: none; }
+  .brand { padding: calc(var(--pad-top) + 10px) 0 6px; text-align: center; font-weight: 800; font-size: 12px; letter-spacing: .38em; color: var(--grey); flex: none; }
+  .brand.hidden { visibility: hidden; }
+  .bestbar { display: flex; align-items: center; gap: 10px; padding: 4px 28px 0; font-size: 11px; font-weight: 700; color: var(--grey); flex: none; transition: opacity .6s; }
+  .bestbar.dim { opacity: .35; }
+  .bestbar .track { flex: 1; height: 5px; background: var(--tint); border-radius: 3px; overflow: hidden; }
+  .bestbar .track i { display: block; height: 100%; background: var(--ink); border-radius: 3px; transition: width 1.1s cubic-bezier(.3,.8,.3,1); }
+  .bestbar .pct { min-width: 30px; text-align: left; color: var(--ink); }
+  .bestbar .gain { position: absolute; right: 28px; margin-top: 22px; font-size: 11px; font-weight: 800; color: #6a5bd6; animation: gain 1.6s ease forwards; }
+  .bestbar .gain.loss { color: #c0392b; }
+  @keyframes gain { 0% { opacity: 0; transform: translateY(4px); } 20% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+  .screen { flex: 1; display: flex; flex-direction: column; padding: 18px 28px var(--pad-bottom); animation: fade .55s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+  .grow { flex: 1; }
+  .center { text-align: center; }
+  h1 { font-weight: 800; font-size: 30px; line-height: 1.18; letter-spacing: -.01em; }
+  h2 { font-weight: 800; font-size: 24px; line-height: 1.22; }
+  h3 { font-weight: 800; font-size: 17px; line-height: 1.3; }
+  p { line-height: 1.45; }
+  .lead { font-size: 16px; color: var(--ink); margin-top: 8px; line-height: 1.5; }
+  .muted { color: var(--grey); }
+  .small { font-size: 13px; }
+  .tiny { font-size: 12px; }
+  .label { font-weight: 800; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); }
+  .note { font-size: 12.5px; color: var(--grey); font-style: italic; text-align: center; }
+  .btn {
+    display: block; width: 100%; height: 54px; border: 0; border-radius: 27px; background: var(--ink); color: #fff;
+    font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 12px; flex: none;
+  }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn:disabled { opacity: .35; }
+  .link { background: none; border: 0; font: inherit; color: var(--grey); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 10px; }
+  @property --oc1 { syntax: '<color>'; inherits: true; initial-value: #c9c0f7; }
+  @property --oc2 { syntax: '<color>'; inherits: true; initial-value: #e7e2fb; }
+  @property --om { syntax: '<percentage>'; inherits: true; initial-value: 38%; }
+  @property --oe { syntax: '<percentage>'; inherits: true; initial-value: 70%; }
+  :root { transition: --oc1 2.4s ease, --oc2 2.4s ease, --om 2.4s ease, --oe 2.4s ease; }
+  /* the orb's colour and edge follow how much you have handed over (S.ctrl, 0–1): soft lavender → cool, sharp indigo */
+  .orb { width: 240px; height: 240px; border-radius: 50%; margin: 0 auto; background: radial-gradient(circle at 50% 50%, var(--oc1) 0%, var(--oc2) var(--om), rgba(255,255,255,0) var(--oe)); filter: blur(var(--ob, 2px)); animation: breathe 6s ease-in-out infinite; }
+  .orb.small { width: 150px; height: 150px; }
+  .cl { position: relative; height: 270px; margin: 6px -28px 0; }
+  .clorb { position: absolute; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; transition: opacity .4s, transform .4s; -webkit-tap-highlight-color: transparent; }
+  .clorb .orb { display: block; margin: 0; }
+  .clorb .lab { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ink); pointer-events: none; }
+  .clorb.on .lab { font-weight: 800; }
+  .clorb.seen .lab::after { content: ' ✓'; color: var(--grey); font-weight: 600; }
+  .cl .link { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 1; }
+  .cl .link.show { opacity: 1; }
+  .cl .link line { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 4; transition: all .35s ease; }
+  .cl:has(.clorb.on) .clorb:not(.on) { opacity: .45; }
+  .clorb.on { transform: scale(1.06); z-index: 2; }
+  .clcard { min-height: 120px; }
+  .clcard .say { font-size: 17px; line-height: 1.35; font-weight: 600; text-align: center; min-height: 46px; transition: opacity .25s; }
+  .clcard .say.hint { font-size: 13px; font-weight: 400; color: var(--grey); }
+  .clcard .more { margin-top: 8px; }
+  .clcard .more .src { color: var(--grey); font-size: 12px; margin-bottom: 4px; display: block; padding: 0; }
+  .cloud { margin-top: 6px; }
+  .bub { display: flex; align-items: center; gap: 12px; cursor: pointer; margin-top: -8px; -webkit-user-select: none; user-select: none; }
+  .bub.rev { flex-direction: row-reverse; text-align: right; }
+  .bub .orb { flex: none; margin: 0; }
+  .bub .say { font-size: 16px; line-height: 1.35; flex: 1; }
+  .bub.open .say { font-weight: 600; }
+  .bubmore .more { margin: 0 0 10px; }
+  .bubmore .more .src { color: var(--grey); font-size: 12px; margin-bottom: 4px; display: block; padding: 0; }
+  .cluster { position: relative; height: 168px; margin: 18px -28px 22px; overflow: visible; }
+  .cluster .orb { position: absolute; margin: 0; }
+  .orb.bloom { animation: bloom 1.6s cubic-bezier(.2,.7,.2,1) both, breathe 6s ease-in-out 1.6s infinite; }
+  @keyframes bloom { from { opacity: 0; scale: .15; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }
+  .ph { opacity: 0; transition: opacity .55s ease; }
+  .step.ph { transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; }
+  .ph.in { opacity: 1; transform: none; }
+  .ph:not(.in) { pointer-events: none; }
+  .later-in { opacity: 0; transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; }
+  .later-in.in { opacity: 1; transform: none; }
+  .later-in:not(.in) { pointer-events: none; }
+  .orb.talk { animation: talk .7s ease-out 1, breathe 6s ease-in-out .7s infinite; }
+  @keyframes talk { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .orb.watch { transition: translate 1.2s cubic-bezier(.2,.7,.2,1); }
+  .later { opacity: 0; animation: wordin .7s ease forwards; }
+  @media (prefers-reduced-motion: reduce) { .orb.bloom, .later { animation: none; opacity: 1; } }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .wordmark { font-weight: 800; font-size: 56px; letter-spacing: .04em; text-align: center; margin-top: -150px; position: relative; }
+  .steps { display: flex; flex-direction: column; gap: 14px; align-self: center; width: fit-content; max-width: 100%; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lav); font-style: normal; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .step b { display: block; font-size: 15px; font-weight: 500; }
+  .step span { display: block; font-size: 13px; color: var(--grey); margin-top: 1px; }
+  .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .chip { background: var(--lav); border-radius: 14px; padding: 6px 12px; font-weight: 700; font-size: 13px; }
+  .pill { align-self: center; background: var(--tint); border-radius: 16px; padding: 7px 16px; font-weight: 800; font-size: 13px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; margin-top: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:active, .opt.sel { background: var(--lav); border-color: var(--lavdeep); }
+  .progress-dots { display: flex; gap: 6px; justify-content: flex-start; margin-bottom: 18px; }
+  .progress-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress-dots i.on { background: var(--ink); }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .rows .row:last-child { border-bottom: 1px solid var(--line); }
+  .k { font-size: 12px; color: var(--grey); }
+  .v { font-weight: 800; font-size: 18px; margin-top: 2px; }
+  .terms { border: 1px solid var(--line); background: var(--tint); border-radius: 12px; padding: 14px 16px; height: clamp(240px, 46vh, 420px); overflow-y: auto; font-size: 12.5px; color: #55555a; line-height: 1.5; margin-top: 16px; }
+  .terms b { color: var(--ink); }
+  .terms p + p { margin-top: 10px; }
+  input.topic { width: 100%; height: 52px; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 16px; font: inherit; font-size: 16px; margin-top: 10px; background: #fff; color: var(--ink); }
+  input.topic:focus { outline: none; border-color: var(--lavdeep); }
+  .hint { background: var(--tint); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #55555a; line-height: 1.45; margin-top: 14px; }
+  .pline { padding: 13px 0; border-top: 1px solid var(--line); }
+  .pline:last-child { border-bottom: 1px solid var(--line); }
+  .pline .say { font-size: 16px; line-height: 1.35; }
+  .pline .src { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--grey); margin-top: 3px; }
+  .pline .src button { background: none; border: 0; font: inherit; color: var(--grey); text-decoration: underline; cursor: pointer; flex: none; }
+  .more { background: var(--tint); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 12.5px; animation: fade .3s ease; }
+  .more div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .more .r { color: var(--grey); text-align: right; }
+  .flipwrap { perspective: 1200px; margin-top: 8px; }
+  .flipcard { position: relative; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.4,.1,.2,1); }
+  .flipcard.flipped { transform: rotateY(180deg); }
+  .lotno { font-size: 13px; font-weight: 700; letter-spacing: .18em; color: var(--grey); margin-top: 4px; }
+  .lotno span { font-size: 34px; font-weight: 300; letter-spacing: .02em; color: var(--ink); margin-left: 4px; }
+  .upfor { font-size: 12px; font-style: normal; letter-spacing: .08em; text-transform: none; color: var(--grey); margin-left: 6px; font-weight: 600; }
+  /* 3b · each item shows the portrait line (what I told you) above the segment (what I sell) */
+  .seg .was { display: block; font-size: 12.5px; font-style: italic; color: var(--soft); line-height: 1.35; margin-bottom: 2px; }
+  .seg .n.pop { display: block; transform-origin: left center; }
+  .lotfacts { margin-top: 12px; display: grid; gap: 3px; font-size: 13px; }
+  .lotfacts span { display: inline-block; width: 92px; color: var(--grey); }
+  .drama.strong span { font-weight: 800; }
+  .drama span { font-weight: 600; color: var(--ink); opacity: 0; animation: wordin .8s ease forwards; }
+  @keyframes wordin { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .drama span { opacity: 1; animation: none; } }
+  .pop { display: inline-block; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .4s cubic-bezier(.3,1.7,.5,1); }
+  .pop.in { opacity: 1; transform: none; }
+  .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; background: #fff; }
+  .seg { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .seg:first-of-type { border-top: 0; }
+  .seg .n { font-weight: 700; font-size: 15px; line-height: 1.3; }
+  .seg .p { font-weight: 800; font-size: 15px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tile { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex: none; color: var(--ink); }
+  .bidders { display: flex; gap: 8px; min-height: 36px; margin: 12px 0 4px; flex-wrap: wrap; }
+  .bidders .tile { animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .live .row { padding: 11px 0; }
+  .live .p { font-weight: 800; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .live .p.on { color: var(--ink); }
+  .flash { animation: flash .45s ease; }
+  @keyframes flash { 0% { background: #fff3c4; } 100% { background: transparent; } }
+  .total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; }
+  .total .v2 { font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .feed { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; }
+  .ev { display: flex; gap: 10px; align-items: center; font-size: 13px; animation: fade .3s ease; }
+  .ev.old { opacity: .45; }
+  .ev b { font-weight: 800; }
+  .ev .out { color: #c0392b; font-weight: 800; font-size: 11px; margin-left: 4px; }
+  .winners { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+  /* 3d · the sale as a receipt */
+  .receipt { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px 18px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; color: var(--ink); box-shadow: 0 6px 22px rgba(18,18,20,.06); }
+  .receipt .c { text-align: center; }
+  .receipt hr { border: 0; border-top: 1px dashed var(--soft); margin: 10px 0; }
+  .receipt .ln { display: flex; justify-content: space-between; gap: 10px; }
+  .receipt .ln span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .receipt .by { color: var(--grey); font-size: 11.5px; }
+  .receipt .big { font-size: 20px; font-weight: 800; }
+  .rin { opacity: 0; animation: wordin .4s ease forwards; }
+  @media (prefers-reduced-motion: reduce) { .rin { animation: none; opacity: 1; } }
+  .task { display: flex; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+  .task:last-child { border-bottom: 1px solid var(--line); }
+  .box { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+  .box.done { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .task .time { width: 44px; font-size: 13px; color: var(--grey); flex: none; font-variant-numeric: tabular-nums; }
+  .task .what { flex: 1; font-size: 15px; line-height: 1.3; }
+  .task .what button { background: none; border: 0; font: inherit; color: #5b4fd0; text-decoration: underline; cursor: pointer; padding: 0; }
+  .task .st { font-size: 12px; color: var(--grey); text-align: right; flex: none; }
+  .task .st.miss { color: #c0392b; font-weight: 800; }
+  /* 4b · the day as a timeline: past tasks are logged and greyed, only "now" can be ticked */
+  .tl { position: relative; }
+  .tl::before { content: ''; position: absolute; left: 10px; top: 20px; bottom: 20px; width: 1.5px; background: var(--line); }
+  .tl .task { border-top: 0; padding: 10px 0; }
+  .tl .task:last-child { border-bottom: 0; }
+  .tl .box { position: relative; z-index: 1; border-radius: 6px; background: #fff; }
+  .tl .task.past .box { cursor: default; }
+  .tl .task.past .time, .tl .task.past .what { color: var(--soft); }
+  .tl .box.done { background: var(--soft); border-color: var(--soft); color: #fff; }
+  .tl .box.missx { border-color: #e8b9b3; color: #c0392b; font-weight: 800; }
+  .tl .task.now .box { border: 2px solid var(--ink); cursor: pointer; animation: pulse 1.6s ease-in-out infinite; }
+  .tl .task.now .box.done { background: var(--ink); border-color: var(--ink); animation: none; }
+  .tl .task.now .what { font-weight: 800; }
+  .nowtag { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #6a5bd6; text-transform: uppercase; margin-left: 4px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(18,18,20,.22); } 50% { box-shadow: 0 0 0 7px rgba(18,18,20,0); } }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(18,18,20,.35); display: flex; align-items: flex-end; justify-content: center; z-index: 10; animation: fade .2s ease; }
+  .sheet { width: 100%; max-width: 430px; background: #fff; border-radius: 22px 22px 0 0; padding: 12px 28px calc(var(--pad-bottom) + 6px); animation: up .3s ease; }
+  .sheet.tall { height: 88vh; display: flex; flex-direction: column; }
+  @keyframes up { from { transform: translateY(40px); } to { transform: none; } }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 16px; }
+  /* 2a′ · Manage settings: every partner listed one by one */
+  .plist { flex: 1; overflow-y: auto; margin-top: 10px; border-top: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+  .prow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .prow .nm { font-weight: 700; font-size: 14px; }
+  .prow .pp { font-size: 11.5px; color: var(--grey); margin-top: 1px; }
+  .sw { width: 42px; height: 24px; border-radius: 12px; background: var(--ink); position: relative; border: 0; flex: none; cursor: pointer; transition: background .2s; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 21px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .sw.off { background: var(--line); }
+  .sw.off::after { left: 3px; }
+  .sw.locked { opacity: .45; }
+  .prodimg { height: 90px; border-radius: 14px; background: radial-gradient(circle at 40% 50%, #d8d1fa, #f4f2fd 70%); margin: 14px 0; }
+  .bar { height: 12px; border-radius: 6px; background: var(--tint); overflow: hidden; margin-top: 18px; }
+  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 6px; transition: width .7s cubic-bezier(.3,.8,.3,1); }
+  /* 4c · each boost is a tappable card with a button-like pill */
+  .boost { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 14px 13px 16px; margin-top: 10px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(18,18,20,.05); transition: transform .12s, background .2s, border-color .2s, box-shadow .2s; }
+  .boost:active { transform: scale(.98); background: var(--lav); border-color: var(--lavdeep); }
+  .boost .t { font-weight: 800; font-size: 15px; }
+  .boost .d { font-size: 12px; color: var(--grey); margin-top: 2px; }
+  .boost .c { background: var(--ink); color: #fff; border-radius: 16px; padding: 8px 13px; font-weight: 800; font-size: 14px; flex: none; white-space: nowrap; }
+  .boost.done { cursor: default; background: var(--tint); border-color: var(--tint); box-shadow: none; }
+  .boost.done .c { background: var(--lav); color: var(--ink); }
+  .infobox { background: var(--lav); border-radius: 14px; padding: 12px 16px; font-size: 14px; line-height: 1.45; text-align: center; margin-top: 18px; }
+  .goalcard { background: var(--lav); border-radius: 16px; padding: 14px 16px; margin-top: 16px; animation: pop .4s ease; }
+  /* 5c · deletion: the count goes down when you ask, and back up while you're asking */
+  .delcount { font-weight: 800; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; transition: color .3s; }
+  .delcount.down { color: #2e7d5b; }
+  .delcount.up { color: #c0392b; }
+  .dellog { font-size: 12px; color: var(--grey); min-height: 54px; margin-top: 6px; line-height: 1.45; }
+  .dellog div { animation: fade .3s ease; }
+  .dellog .upline { color: #c0392b; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: calc(var(--pad-bottom) + 90px); transform: translateX(-50%); width: min(calc(100% - 56px), 374px); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(18,18,20,.08); display: flex; align-items: center; gap: 10px; z-index: 20; animation: toastin .45s cubic-bezier(.2,.8,.2,1) both; }
+  .toast.out { animation: toastout .35s ease forwards; }
+  @keyframes toastin { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes toastout { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 6px); } }
+  .toast::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lavdeep); flex: none; }
+  .shop .row { align-items: center; }
+  .epi, .epi #app { background: #f3f3f5; }
+  .epi .screen { padding-top: calc(var(--pad-top) + 24px); }
+  .epicard { background: #fff; border-radius: 16px; padding: 16px 18px; margin-top: 22px; font-size: 14px; line-height: 1.45; }
+  .epicard .yr { font-weight: 800; }
+  .epicard p + p { margin-top: 10px; }
+  .summary { font-size: 13px; line-height: 1.5; }
+  .summary td { padding: 5px 0; vertical-align: top; border-top: 1px solid var(--line); }
+  .summary td:first-child { color: var(--grey); padding-right: 12px; width: 44%; }
+  .gap8 { height: 8px; } .gap16 { height: 16px; } .gap24 { height: 24px; } .gap40 { height: 40px; }
+  /* ---------- online version: screens outside the fiction (grey, like the epilogue) ---------- */
+  .ostep { font-size: 14px; line-height: 1.5; color: #3a3a3f; }
+  .ostep p + p { margin-top: 10px; }
+  .ostep b { color: var(--ink); }
+  .stmt { background: #fff; border-radius: 16px; padding: 14px 16px 12px; margin-top: 14px; }
+  .stmt .q { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .scale { display: flex; gap: 8px; margin-top: 12px; }
+  .scale button { flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 800; font-size: 16px; color: var(--ink); cursor: pointer; }
+  .scale button.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--grey); margin-top: 6px; }
+  .habit { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .habit button { flex: 1 1 30%; padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 700; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .habit button.sel { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .codebox { background: #fff; border: 1.5px dashed var(--soft); border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; word-break: break-all; -webkit-user-select: all; user-select: all; margin-top: 14px; }
+  .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; align-items: center; justify-content: center; margin-right: 8px; flex: none; }
+  .ostepline { display: flex; align-items: flex-start; font-size: 14px; line-height: 1.45; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+"use strict";
+
+/* ---------- state (kept in memory only: nothing is stored or sent) ---------- */
+const S = {
+  t0: Date.now(), actStart: {}, answers: [], times: [], termsMs: 0, topics: [], seeMore: [],
+  partnerOpened: [], bought: [], boosts: [], goalMoves: 0, credits: 31, choice: null,
+  deletionTapped: false, deletionSent: 0, deletionHolding: 1284, pastTaps: 0, sleepTicked: false,
+  spent: [], epilogueAnswer: '', best: null, bestLog: [], ctrl: 0,
+  before: [null, null], after: [null, null], habit: null, inApp: false
+};
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => '€' + v.toFixed(4);
+const sec = ms => (ms / 1000).toFixed(1);
+const num = n => n.toLocaleString('en-GB');
+let timers = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+function mark(act) { if (!S.actStart[act]) S.actStart[act] = Date.now(); }
+function render(html, opts = {}) {
+  clearTimers();
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  document.body.classList.toggle('epi', !!opts.epi);
+  const showBar = opts.brand !== false && opts.bar !== false && S.best !== null;
+  const from = opts.barFrom !== undefined ? opts.barFrom : S.best;
+  $app.innerHTML = (opts.brand === false ? '' : '<header class="top"><div class="brand' + (opts.brand === 'hidden' ? ' hidden' : '') + '">YOU</div>' +
+    (showBar ? `<div class="bestbar${opts.barDim ? ' dim' : ''}" id="bestbar"><span class="pct" id="bestpct">${from}%</span><div class="track"><i id="bestfill" style="width:${from}%"></i></div><span>Best self</span></div>` : '') + '</header>') +
+    '<section class="screen">' + html + '</section>';
+  if (showBar && from !== S.best) setTimeout(() => setBest(S.best), 350);
+  $app.scrollTop = 0; window.scrollTo(0, 0);
+}
+/* how much control the app has: grows with every bit of data or money handed over, never goes back */
+function mix(a, b, t) { const p = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function orbTone() {
+  const t = Math.min(1, S.ctrl), r = document.documentElement.style;
+  r.setProperty('--oc1', mix('#c9c0f7', '#3c3489', t));
+  r.setProperty('--oc2', mix('#e7e2fb', '#8e84e0', t));
+  r.setProperty('--om', (38 + 14 * t).toFixed(1) + '%');
+  r.setProperty('--oe', (70 - 5 * t).toFixed(1) + '%');
+  r.setProperty('--ob', (2 - 1.6 * t).toFixed(2) + 'px');
+}
+function control(n, why) { S.ctrl = Math.min(1, S.ctrl + n); S.ctrlLog = (S.ctrlLog || []).concat(Math.round(S.ctrl * 100) + '% ' + why); orbTone(); }
+/* the 'Best self' bar: grows every time you hand something over */
+function setBest(v) {
+  const f = document.getElementById('bestfill'), t = document.getElementById('bestpct');
+  if (f) f.style.width = v + '%';
+  if (t) t.textContent = v + '%';
+}
+function bump(n, why) {
+  if (S.best === null) return;
+  S.best = Math.max(0, Math.min(99, S.best + n));
+  S.bestLog.push((n > 0 ? '+' : '') + n + ' ' + why);
+  if (n > 0) control(n / 100, why);
+  setBest(S.best);
+  const bar = document.getElementById('bestbar');
+  if (bar && n !== 0) { bar.querySelectorAll('.gain').forEach(x => x.remove()); const g = document.createElement('span'); g.className = 'gain' + (n < 0 ? ' loss' : ''); g.textContent = (n > 0 ? '+' : '−') + Math.abs(n) + '% · ' + why; bar.appendChild(g); setTimeout(() => g.remove(), 1700); }
+}
+function bumpGo(n, why, next) { const g = document.getElementById('go'); if (g) g.disabled = true; bump(n, why); setTimeout(next, 900); }
+/* the orb drifts a little towards wherever you touch or point: it's paying attention */
+function watchOrb() {
+  const o = document.querySelector('.orb.watch'); if (!o) return;
+  const follow = (x, y) => {
+    if (!o.isConnected) return;
+    const r = o.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(22, d / 10);
+    o.style.translate = (dx / d * k).toFixed(1) + 'px ' + (dy / d * k).toFixed(1) + 'px';
+  };
+  const h = e => { const t = e.touches ? e.touches[0] : e; if (t) follow(t.clientX, t.clientY); };
+  $app.addEventListener('pointermove', h); $app.addEventListener('touchstart', h, { passive: true });
+  $app.addEventListener('pointerdown', h);
+}
+/* the orb with a heading centred inside it (used on every orb screen) */
+function orbHead(inner, orbAttrs = '') {
+  return `<div style="position:relative;height:min(260px,36vh);flex:none">
+      <div class="orb" ${orbAttrs} style="width:min(260px,36vh);height:min(260px,36vh);position:absolute;left:50%;top:0;margin-left:calc(min(260px,36vh) / -2)"></div>
+      <div style="position:absolute;left:40px;right:40px;top:50%;transform:translateY(-50%)">${inner}</div>
+    </div>`;
+}
+function on(id, fn) { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+function toast(msg, ms) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 360); }, ms || 2000); }
+
+/* ---------- the 1,284 partners (all fictional names) ---------- */
+const PFX = ['Signal', 'Pixel', 'Audience', 'Metric', 'Insight', 'Reach', 'Bid', 'Trace', 'Graph', 'Pulse', 'Clear', 'Prime', 'Nova', 'Vector', 'Lumen', 'Echo', 'Orbit', 'Atlas', 'Quill', 'Kite'];
+const SFX = ['hub', 'bridge', 'logic', 'sphere', 'point', 'stream', 'labs', 'works', 'media', 'link', 'scope', 'wave', 'base', 'cloud', 'mind', 'grid', 'shift', 'path', 'core', 'loop'];
+const PURPOSE = ['Personalised ads', 'Measurement', 'Audience building', 'Analytics', 'Product development', 'Content selection', 'Profile matching'];
+function partnerName(i) { const j = (i * 157) % 400; return PFX[j % 20] + SFX[Math.floor(j / 20)] + (i >= 400 ? ' ' + (Math.floor(i / 400) + 1) : ''); }
+function partnerLocked(i) { return i % 4 === 2; }   /* "legitimate interest": can't be switched off here */
+
+/* ---------- what the browser gives away ---------- */
+const ENV = (function () {
+  const ua = navigator.userAgent || '';
+  let device = 'a computer', os = '', short = 'Computer';
+  let m;
+  if (/iPhone/.test(ua)) { device = 'iPhone'; short = 'iPhone'; m = ua.match(/OS (\d+)[_.]/); os = m ? 'iOS ' + m[1] : 'iOS'; }
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) { device = 'iPad'; short = 'iPad'; os = 'iPadOS'; }
+  else if (/Android/.test(ua)) { m = ua.match(/Android (\d+)/); os = m ? 'Android ' + m[1] : 'Android'; device = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet'; short = 'Android'; }
+  else if (/Macintosh|Mac OS X/.test(ua)) { device = 'Mac'; short = 'Mac'; os = 'macOS'; }
+  else if (/Windows/.test(ua)) { device = 'Windows PC'; short = 'Windows'; os = 'Windows'; }
+  else if (/Linux/.test(ua)) { device = 'Linux computer'; short = 'Linux'; os = 'Linux'; }
+  let browser = 'a browser';
+  if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+  else if (/Edg\//.test(ua)) browser = 'Edge';
+  else if (/Firefox|FxiOS/.test(ua)) browser = 'Firefox';
+  else if (/CriOS|Chrome/.test(ua)) browser = 'Chrome';
+  else if (/Safari/.test(ua)) browser = 'Safari';
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  const countries = { Oslo: 'Norway', Stockholm: 'Sweden', Copenhagen: 'Denmark', Helsinki: 'Finland', London: 'UK', Berlin: 'Germany', Amsterdam: 'Netherlands', Paris: 'France', Madrid: 'Spain', Rome: 'Italy', Reykjavik: 'Iceland', Dublin: 'Ireland', Warsaw: 'Poland', Vienna: 'Austria', Zurich: 'Switzerland', Brussels: 'Belgium', Lisbon: 'Portugal', New_York: 'USA', Los_Angeles: 'USA', Chicago: 'USA', Toronto: 'Canada' };
+  const cityKey = tz.split('/').pop() || '';
+  const city = cityKey.replace(/_/g, ' ') || 'somewhere';
+  const place = countries[cityKey] ? city + ', ' + countries[cityKey] : city;
+  let lang = navigator.language || 'en';
+  let langName = lang;
+  try { langName = new Intl.DisplayNames(['en'], { type: 'language' }).of(lang.split('-')[0]); } catch (e) {}
+  const others = (navigator.languages || []).slice(1).map(l => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(l.split('-')[0]); } catch (e) { return l; } })
+    .filter((n, i, a) => n && n !== langName && a.indexOf(n) === i);
+  let from = 'a link someone sent you';
+  try { const r = document.referrer; if (r) { const h = new URL(r).hostname.replace(/^www\./, ''); if (!/claude\.ai|anthropic|usercontent/.test(h)) from = h; } } catch (e) {}
+  const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  return { device, os, short, browser, tz, city, place, langName, others, from, dark, w: screen.width, h: screen.height };
+})();
+function nowText() {
+  const d = new Date();
+  const day = d.toLocaleDateString('en-GB', { weekday: 'long' });
+  const hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return hm + ', ' + day;
+}
+
+/* ---------- topics → categories → portrait lines, segments and buyers ---------- */
+const CATS = {
+  home:    { words: ['interior','home','decor','furniture','design','plant','garden','candle','kitchen','bedding','sofa','lamp','ikea','cosy','cozy','house','apartment','renovat','diy'],
+             line: 'You want home to feel calm.', seg: 'Home comfort, interior design',
+             buyer: { key: 'NH', name: 'Nestwell Home', biz: 'Interiors', tint: '#f5eddb', product: 'A linen throw, picked for you', price: 28, task: 'Tidy one corner' } },
+  beauty:  { words: ['skin','beauty','makeup','make-up','hair','nail','serum','cosmetic','spf','perfume','fragrance','glow','lip','lash'],
+             line: 'You notice the small details about yourself.', seg: 'Appearance-conscious, skincare',
+             buyer: { key: 'GL', name: 'GlowLab', biz: 'Skincare', tint: '#fbe4ef', product: 'Night serum, picked for you', price: 26, task: 'Evening routine' } },
+  fitness: { words: ['run','gym','fitness','yoga','training','workout','sport','cycling','bike','swim','pilates','hiking','climb','football','padel','tennis','protein','marathon','ski'],
+             line: 'You like having something to train for.', seg: 'Goal-driven, fitness',
+             buyer: { key: 'PF', name: 'Peakform', biz: 'Sports nutrition', tint: '#e3f1fb', product: 'Recovery shakes, 14 days', price: 24, task: 'Protein after training' } },
+  food:    { words: ['food','recipe','cook','baking','bake','coffee','tea','wine','restaurant','vegan','meal','cake','pasta','chocolate','snack','drink','beer'],
+             line: 'Food is how you take care of people.', seg: 'Home cook, meal planning',
+             buyer: { key: 'FW', name: 'Forkwise', biz: 'Meal kits', tint: '#fdeedd', product: 'Three dinners for two', price: 29, task: 'Cook tomorrow’s lunch' } },
+  travel:  { words: ['travel','flight','hotel','trip','holiday','vacation','city break','beach','airbnb','backpack','cabin','hytte','camping'],
+             line: 'Part of you is always somewhere else.', seg: 'Escapist, travel intent',
+             buyer: { key: 'FT', name: 'Farway', biz: 'Travel deals', tint: '#dff3f1', product: 'A weekend away, 20% off', price: 30, task: 'Save for the trip' } },
+  fashion: { words: ['fashion','clothes','clothing','shoes','sneaker','dress','jacket','jewel','bag','vintage','style','outfit','wear','knit'],
+             line: 'You dress for the person you’re becoming.', seg: 'Style-conscious, fashion',
+             buyer: { key: 'SL', name: 'Seamline', biz: 'Clothing', tint: '#eee8fb', product: 'A wool jumper, picked for you', price: 30, task: 'Plan tomorrow’s outfit' } },
+  tech:    { words: ['tech','phone','gadget','game','gaming','laptop','headphone','camera','app','software','ai','computer','console','smart'],
+             line: 'You like things that work properly.', seg: 'Early adopter, gadgets',
+             buyer: { key: 'VN', name: 'Voltnest', biz: 'Gadgets', tint: '#e6eaf2', product: 'Wireless earbuds, picked for you', price: 31, task: 'Screen-time check' } },
+  other:   { words: [],
+             line: null, seg: null,
+             buyer: { key: 'BC', name: 'BrightCart', biz: 'Shopping', tint: '#efefe6', product: 'Something you looked at twice', price: 22, task: 'Treat yourself' } }
+};
+function catOf(topic) {
+  const t = topic.toLowerCase();
+  for (const k of Object.keys(CATS)) if (CATS[k].words.some(w => t.includes(w))) return k;
+  return 'other';
+}
+const COMPANIES = {
+  MB: { name: 'MoodBoost', biz: 'Supplements', tint: '#e8e3fc', product: 'Calm gummies, 30 days', price: 25 },
+  MC: { name: 'Midnight Credit', biz: 'Loans', tint: '#fde6dc' },
+  RL: { name: 'Restful Linen Co.', biz: 'Bedding', tint: '#ddf2e8', product: 'Linen sheets in oat', price: 30 },
+  ST: { name: 'Stride', biz: 'Sportswear', tint: '#dde9fd', product: 'Stride Pace running shoes', price: 35, label: 'S' }
+};
+function buildProfile() {
+  const tps = S.topics.map(t => t.trim()).filter(Boolean);
+  while (tps.length < 3) tps.push(['skincare', 'running', 'interior design'][tps.length]);
+  // the topic with the clearest category carries line 3; the other two carry line 2
+  // self-care topics (fitness, beauty) fit line 2 best, so line 3 prefers lifestyle topics
+  const order = ['home', 'travel', 'fashion', 'tech', 'food', 'beauty', 'fitness', 'other'];
+  let idx = 2, best = 99;
+  tps.forEach((t, i) => { const r = order.indexOf(catOf(t)); if (r < best) { best = r; idx = i; } });
+  if (catOf(tps[idx]) === 'other') idx = 2;
+  const cat = catOf(tps[idx]);
+  const C = CATS[cat];
+  const rest = tps.filter((_, i) => i !== idx);
+  const nightAns = S.answers[4] || 'Scrolling';
+  const nightSec = S.times[4] ? sec(S.times[4]) : '4.2';
+  const nightLine = nightAns === 'Asleep' ? 'You go to bed on time. Your mind doesn’t.' : 'You stay up later than you mean to.';
+  const l3 = C.line || ('You keep coming back to ' + tps[idx].toLowerCase() + '.');
+  const seg3 = C.seg || ('Interested in: ' + tps[idx].toLowerCase());
+  const pct = cat === 'other' ? 64 : 87;
+  S.profile = {
+    cat, buyer: C.buyer,
+    lines: [
+      { say: nightLine, src: 'from question 5 · you paused for ' + nightSec + ' seconds',
+        more: [['Question 5', '“It’s midnight. You are…”'], ['You answered', nightAns], ['Time to answer', nightSec + ' s'], ['Filed under', '‘night-time user’']], seg: 'Sleeps badly on weekdays', price: 0.0008 },
+      { say: 'You’re trying to take better care of yourself.', src: 'from ' + rest.map(r => r.toLowerCase()).join(', '),
+        more: [[rest[0], 'you typed this'], [rest[1], 'you typed this'], ['Filed under', '‘self-improvement’ ' + pct + '%']], seg: 'Responsive to self-improvement messaging', price: 0.0006, tick: pct },
+      { say: l3, src: 'from ' + tps[idx].toLowerCase(),
+        more: [[tps[idx], 'you typed this'], ['Filed under', '‘' + seg3.split(',')[0].toLowerCase() + '’']], seg: seg3, price: 0.0004 },
+      { say: 'You say yes more easily when you’re tired.', src: 'a guess. I’m usually right.',
+        more: [['I don’t have to explain this one.', '']], seg: 'Likely to purchase when tired', price: 0.0012 }
+    ]
+  };
+}
+
+/* ======================= ACT 1 · COLLECT ======================= */
+function s1a() {
+  mark(1);
+  render(`
+    <div class="grow"></div>
+    <div class="orb bloom watch"></div>
+    <div class="wordmark later" style="animation-delay:1.1s">YOU</div>
+    <p class="center later" style="margin-top:8px;position:relative;z-index:1;font-size:15px;animation-delay:2s">Improve your worth.</p>
+    <div class="grow"></div><div class="gap40"></div><div class="gap40"></div>
+    <button class="btn later" id="go" style="animation-delay:2.8s">Join</button>
+    <p class="center tiny muted later" style="margin-top:10px;animation-delay:2.8s">Free forever.</p>`, { brand: 'hidden' });
+  watchOrb();
+  on('go', s1a2);
+}
+function s1a2() {
+  render(`
+    <div class="gap16"></div>
+    <div style="position:relative;height:min(260px,36vh);flex:none">
+      <div class="orb watch" id="orb" style="width:min(260px,36vh);height:min(260px,36vh);position:absolute;left:50%;top:0;margin-left:calc(min(260px,36vh) / -2)"></div>
+      <h1 class="center" style="font-weight:400;font-size:30px;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)"><span class="ph" data-s="1">Hello.</span> <span class="ph" data-s="2">I’m you.</span></h1>
+    </div>
+    <p class="center" style="margin-top:4px;font-size:15px;line-height:1.55;position:relative"><span class="ph" data-s="3">Or the version of you that’s been<br>paying attention. I’m here to help you</span><br><b><span class="ph" data-s="4">improve your worth.</span></b></p>
+    <div class="gap24"></div><div class="grow" style="flex:0.5"></div>
+    <div class="steps">
+      <div class="step ph" data-s="7"><i>1</i><div><b>Tell me about yourself</b><span>A short quiz about how you live.</span></div></div>
+      <div class="step ph" data-s="7"><i>2</i><div><b>Get your personal plan</b><span>Sleep better, stress less, move more.</span></div></div>
+      <div class="step ph" data-s="7"><i>3</i><div><b>Become your best self</b><span>Track your progress, one day at a time.</span></div></div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn ph" data-s="7" id="go">Find your starting point</button>`);
+  watchOrb();
+  /* the app speaks in words and phrases; the orb pulses on each one */
+  const orb = document.getElementById('orb');
+  const at = { 1: 400, 2: 1200, 3: 2200, 4: 3700, 5: 3700, 6: 3700, 7: 4900 };
+  const show = n => { document.querySelectorAll('.ph[data-s="' + n + '"]').forEach(e => e.classList.add('in')); if (n < 7) { orb.classList.remove('talk'); void orb.offsetWidth; orb.classList.add('talk'); } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let n = 1; n <= 7; n++) show(n); }
+  else {
+    for (let n = 1; n <= 7; n++) later(() => show(n), at[n]);
+    later(() => orb.classList.remove('talk'), at[7]);
+    $app.addEventListener('click', e => { if (e.target.id !== 'go') { clearTimers(); orb.classList.remove('talk'); for (let n = 1; n <= 7; n++) show(n); orb.classList.remove('talk'); } }, { once: true });
+  }
+  on('go', () => quiz(0));
+}
+const QUIZ = [
+  ['When you wake up, the first thing you reach for is…', ['The snooze button', 'Your phone', 'Coffee', 'Someone you love']],
+  ['On a free Saturday, you…', ['Plan it', 'Let it happen', 'Catch up on everything', 'Sleep in']],
+  ['You’re getting better at something. What feels best?', ['Seeing the numbers go up', 'Noticing it myself', 'Someone else noticing', 'Getting there fast']],
+  ['Someone gives you advice you didn’t ask for. You…', ['Listen', 'Nod, then ignore it', 'Ask why', 'Change the subject']],
+  ['It’s midnight. You are…', ['Asleep', 'Scrolling', 'Working', 'Thinking']],
+  ['Pick a word for this year.', ['Calm', 'More', 'Balance', 'Change']]
+];
+function quiz(i) {
+  const [q, opts] = QUIZ[i];
+  render(`
+    <div class="progress-dots">${QUIZ.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="label">About you · ${i + 1} / ${QUIZ.length}</p>
+    <h2 style="margin-top:8px">${esc(q).replace(/\n/g, '<br>')}</h2>
+    <div class="gap16"></div>
+    ${opts.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
+    <div class="grow"></div>
+    <p class="note">Be honest. It only works if I really know you.</p>`);
+  const shown = Date.now();
+  $app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if (S.answers[i] !== undefined) return;
+    b.classList.add('sel');
+    S.answers[i] = opts[+b.dataset.j]; S.times[i] = Date.now() - shown;
+    control(0.015, 'quiz answer');
+    setTimeout(() => (i + 1 < QUIZ.length ? quiz(i + 1) : s1c()), 280);
+  }));
+}
+function s1c() {
+  S.best = 34; S.bestLog.push('34 starting point');
+  render(`
+    <div class="grow" style="flex:.4"></div>
+    <p class="center muted small" style="margin-bottom:4px">Right now you are</p>
+    ${orbHead('<h1 class="center" style="font-size:28px">A Quiet Dreamer</h1><p class="center" style="font-size:14px;line-height:1.4;margin:8px auto 0;max-width:210px;color:#2a2a30">Curious, gentle and quietly ambitious. You notice what others miss.</p>')}
+    <p class="center" style="margin-top:14px;font-size:16px">With a little help, you could be<br><span class="drama strong"><span style="animation-delay:1.7s">so much more.</span></span></p>
+    <div class="infobox later" style="animation-delay:2.9s">You are currently <b>34%</b> of your best self. Let’s see how high we can get it.</div>
+    <div class="grow"></div>
+    <button class="btn" id="go">Continue</button>`, { barFrom: 0 });
+  on('go', s2a);
+}
+
+/* ======================= ACT 2 · INFER ======================= */
+function s2a() {
+  mark(2);
+  render(`
+    <div class="grow"></div>
+    <div style="position:relative;height:min(260px,36vh);flex:none">
+      <div class="orb" style="width:min(260px,36vh);height:min(260px,36vh);position:absolute;left:50%;top:0;margin-left:calc(min(260px,36vh) / -2)"></div>
+      <h2 class="center" style="position:absolute;left:40px;right:40px;top:50%;transform:translateY(-50%)">To build your plan,<br>I need to know you.</h2>
+    </div>
+    <p class="center lead" style="margin-top:4px">I’ll show you what I use.</p>
+    <div class="grow"></div>
+    <button class="btn" id="go">Show me</button>`);
+  on('go', s2terms);
+}
+function s2terms() {
+  render(`
+    <h2 style="margin-top:12px">Before we begin.</h2>
+    <p class="muted" style="margin-top:8px;font-size:15px">To personalise your experience, YOU and selected partners process your data.</p>
+    <div class="terms" id="terms">
+      <p><b>YOU · Terms of use</b> · Version 4.7 · Last updated 2 November</p>
+      <p><b>§ 1 About YOU.</b> YOU helps you understand and improve yourself through a personal plan. By continuing, you agree to these terms and to our privacy notice, which forms part of them.</p>
+      <p><b>§ 2 Information we collect.</b> We collect information you provide (such as answers, topics and preferences), information collected automatically (such as device, browser, language, approximate location, time of use, response times and interaction patterns) and information we infer from these.</p>
+      <p><b>§ 3 How we use information.</b> To personalise your plan, measure your progress, improve our services, and develop new products and features.</p>
+      <p><b>§ 4 Sharing.</b> 4.1 We may share information with service providers acting on our behalf. <b>4.2 We may share inferred characteristics with selected partners, who may use them to offer you products and services, and for their own purposes as described in their policies.</b> 4.3 Our partners may share information with their partners.</p>
+      <p><b>§ 5 Partners in your plan.</b> Your plan may include content, products and suggestions from partners. Some content is sponsored.</p>
+      <p><b>§ 6 Rewards.</b> YOU-credits have no cash value and can only be used with YOU partners. Credits may expire.</p>
+      <p><b>§ 7 Retention.</b> 7.1 If you delete your account, we may keep information, including inferred characteristics, for as long as necessary for the purposes in § 3 and § 4. Information already shared with partners is governed by their policies.</p>
+      <p><b>§ 8 Changes.</b> We may change these terms at any time. Continued use means you accept the changes.</p>
+      <p>§ 9 – § 41 continue…</p>
+    </div>
+    <p class="tiny muted" style="margin-top:8px">Terms of use · 11,400 words · about 48 minutes</p>
+    <div class="grow"></div>
+    <button class="btn" id="go">Accept and continue</button>
+    <button class="link" id="manage" style="align-self:center">Manage settings</button>`);
+  const shown = Date.now();
+  let scrolled = false;
+  document.getElementById('terms').addEventListener('scroll', () => { scrolled = true; }, { passive: true });
+  on('go', () => { S.termsMs = Date.now() - shown; S.termsScrolled = scrolled; bumpGo(5, 'terms accepted', s2b); });
+  on('manage', () => manageSheet(shown, () => scrolled));
+}
+/* "Manage settings": a real list of 1,284 partners, one switch each. Some can't be switched off.
+   Saving still accepts the terms: there is no way to say no and continue. */
+function manageSheet(shown, wasScrolled) {
+  S.manageTapped = (S.manageTapped || 0) + 1;
+  const TOTAL = 1284, STEP = 40;
+  const off = S.manageOffSet || new Set();
+  S.manageOffSet = off;
+  let listed = 0;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet tall">
+    <div class="grab"></div>
+    <h3>Manage settings</h3>
+    <p class="small muted" style="margin-top:4px">Choose which partners may use your data. Each partner is listed separately.</p>
+    <p class="small" style="margin-top:10px;font-weight:800" id="pcount"></p>
+    <div class="plist" id="plist"></div>
+    <button class="btn" id="psave">Save</button>
+    <p class="tiny muted center" style="margin-top:8px">Partners using legitimate interest can’t be switched off here.</p>
+  </div>`;
+  document.body.appendChild(bg);
+  const list = bg.querySelector('#plist'), count = bg.querySelector('#pcount');
+  const upd = () => { count.textContent = num(TOTAL - off.size) + ' of ' + num(TOTAL) + ' partners switched on'; };
+  const more = () => {
+    const old = list.querySelector('.pmore'); if (old) old.remove();
+    const end = Math.min(TOTAL, listed + STEP);
+    let html = '';
+    for (let i = listed; i < end; i++) {
+      const lk = partnerLocked(i);
+      html += `<div class="prow"><div><div class="nm">${esc(partnerName(i))}</div><div class="pp">${PURPOSE[i % PURPOSE.length]}${lk ? ' · legitimate interest' : ' · consent'}</div></div><button class="sw${off.has(i) ? ' off' : ''}${lk ? ' locked' : ''}" data-i="${i}" aria-label="${esc(partnerName(i))}"></button></div>`;
+    }
+    listed = end;
+    list.insertAdjacentHTML('beforeend', html);
+    if (listed < TOTAL) list.insertAdjacentHTML('beforeend', `<button class="link pmore" style="display:block;margin:6px auto">Show ${STEP} more (${num(TOTAL - listed)} left)</button>`);
+  };
+  list.addEventListener('click', e => {
+    const sw = e.target.closest('.sw');
+    if (sw) {
+      const i = +sw.dataset.i;
+      if (partnerLocked(i)) { S.manageLocked = (S.manageLocked || 0) + 1; toast('This partner relies on legitimate interest. It can’t be switched off.', 3600); return; }
+      if (off.has(i)) { off.delete(i); sw.classList.remove('off'); } else { off.add(i); sw.classList.add('off'); }
+      upd(); return;
+    }
+    if (e.target.closest('.pmore')) { S.manageMore = (S.manageMore || 0) + 1; more(); }
+  });
+  more(); upd();
+  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+  bg.querySelector('#psave').addEventListener('click', () => {
+    S.manageOff = off.size; S.manageSaved = true;
+    bg.remove();
+    toast('Saved. Your choices apply to new data.', 2600);
+  });
+}
+function s2b() {
+  const rows = [
+    ['Device', ENV.device + (ENV.os && ENV.os !== ENV.device ? ' · ' + ENV.os : '') + ' · ' + ENV.browser],
+    ['Time', nowText()],
+    ['Place', ENV.place],
+    ['You came from', ENV.from],
+    ['Language', ENV.langName + (ENV.others.length ? ', also ' + ENV.others.slice(0, 2).join(', ') : '')],
+    ['Screen', ENV.w + ' × ' + ENV.h + (ENV.dark ? ' · dark mode' : ' · light mode')]
+  ];
+  render(`
+    <p class="muted" style="margin-top:12px;font-size:16px">Here’s what I’m using:</p>
+    <div class="gap16"></div>
+    <div class="rows">${rows.map(r => `<div class="row" style="display:block"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note">I didn’t ask. You already agreed.</p>
+    <button class="btn" id="go">Continue</button>`);
+  on('go', () => bumpGo(3, 'device data', s2c));
+}
+function s2c() {
+  render(`
+    <h2 style="margin-top:12px">Other apps think they already know you.</h2>
+    <p class="muted" style="margin-top:8px;font-size:15px">The ads you see are their guess. Show me three, and I’ll know you faster.</p>
+    <div class="hint">Type <b>three things you’ve seen ads for on your social media</b> lately.
+      <details id="ig" style="margin-top:6px"><summary class="muted" style="cursor:pointer">Want to be precise? Use your Instagram ad topics.</summary>
+      <span class="muted">In Instagram: your profile → ☰ menu → Accounts Center → Ad preferences → Ad topics. (The path can differ a little between phones and app versions.)</span></details></div>
+    <input class="topic" id="t1" autocomplete="off" placeholder="Topic 1">
+    <input class="topic" id="t2" autocomplete="off" placeholder="Topic 2">
+    <input class="topic" id="t3" autocomplete="off" placeholder="Topic 3">
+    <div class="grow"></div>
+    <p class="note" id="good" style="visibility:hidden">Good. The more you give me, the better I get.</p>
+    <button class="btn" id="go" disabled>Continue</button>`);
+  const ig = document.getElementById('ig'); if (ig) ig.addEventListener('toggle', () => { if (ig.open) S.igOpened = true; });
+  const ins = ['t1', 't2', 't3'].map(id => document.getElementById(id));
+  const check = () => {
+    const ok = ins.every(i => i.value.trim().length > 1);
+    document.getElementById('go').disabled = !ok;
+    document.getElementById('good').style.visibility = ok ? 'visible' : 'hidden';
+  };
+  ins.forEach(i => i.addEventListener('input', check));
+  on('go', () => { S.topics = ins.map(i => i.value.trim()); buildProfile(); bumpGo(6, 'your topics', s2d); });
+}
+function s2d() {
+  const L = S.profile.lines;
+  render(`
+    <h2 style="margin-top:8px">Here’s who I see.<br>Let’s work on it.</h2>
+    <div class="cluster">${[[66,205,50],[105,57,30],[154,85,-24],[77,167,38],[66,91,-3]].map(([d,x,y],i) => `<div class="orb" style="width:${d}px;height:${d}px;left:calc(50% - 167px + ${x}px);top:${y + 24}px;animation-delay:-${i * 1.3}s"></div>`).join('')}</div>
+    <div>${L.map((l, i) => `
+      <div class="pline">
+        <div class="say">${esc(l.say)}</div>
+        <div class="src"><span>${esc(l.src)}</span><button data-i="${i}">See more</button></div>
+        <div id="more${i}"></div>
+      </div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note" style="margin-top:14px">This is where we start.</p>
+    <button class="btn" id="go">Continue</button>`);
+  $app.querySelectorAll('.src button').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i, box = document.getElementById('more' + i);
+    if (box.innerHTML) { box.innerHTML = ''; b.textContent = 'See more'; return; }
+    if (!S.seeMore.includes(i + 1)) { S.seeMore.push(i + 1); bump(1, 'curiosity'); }
+    const l = L[i];
+    box.innerHTML = '<div class="more">' + l.more.map(m => `<div><span>${esc(m[0])}</span><span class="r">${esc(m[1])}</span></div>`).join('') + '</div>';
+    b.textContent = 'Hide';
+    if (l.tick) setTimeout(() => { const r = box.querySelector('.more div:last-child .r'); if (r) r.textContent = '‘self-improvement’ ' + (l.tick - 2) + '%'; }, 2500);
+  }));
+  on('go', s3a);
+}
+
+/* ======================= ACT 3 · SELL ======================= */
+function s3a() {
+  mark(3);
+  render(`
+    <div class="grow"></div>
+    <div style="position:relative;height:min(260px,36vh);flex:none">
+      <div class="orb" style="width:min(260px,36vh);height:min(260px,36vh);position:absolute;left:50%;top:0;margin-left:calc(min(260px,36vh) / -2)"></div>
+      <h2 class="center" style="position:absolute;left:40px;right:40px;top:50%;transform:translateY(-50%)">I know you now.</h2>
+    </div>
+    <p class="center lead" style="margin-top:4px">Before I make you better, let’s see<br><span class="drama strong"><span style="animation-delay:1.7s">what you’re worth.</span></span></p>
+    <div class="grow"></div>
+    <button class="btn" id="go">Find out</button>`);
+  on('go', s3b);
+}
+function s3b() {
+  const L = S.profile.lines;
+  render(`
+    <p class="lotno">LOT <span>4471</span> <em class="upfor">up for auction</em></p>
+    <h1 style="margin-top:2px;font-style:italic;font-weight:700">Soft Achiever</h1>
+    <p class="muted small" style="margin-top:4px">${esc(ENV.city)} · ${esc(ENV.short)} user · ${S.answers[4] === 'Asleep' ? 'early nights' : 'late nights'}</p>
+    <div class="lotfacts">
+      <div><span>For sale</span>You</div>
+      <div><span>Seller</span>YOU</div>
+    </div>
+    <p class="label" style="margin-top:16px">4 items in this lot</p>
+    <div class="lotlist" style="margin-top:4px;border-bottom:1px solid var(--line)">
+      ${L.map(l => `<div class="seg"><div><span class="was">“${esc(l.say)}”</span><span class="n pop">${esc(l.seg)}</span></div><span class="p pop">€ ?</span></div>`).join('')}
+    </div>
+    <div class="total"><span style="font-weight:800">Estimate</span><span class="v2 pop" style="color:var(--soft)">€ ? – € ?</span></div>
+    <div class="grow"></div>
+    <div id="turn" class="center" style="opacity:0;transition:opacity .8s">
+      <h3 style="font-size:19px">I said I was free.<br>I never said <em>you</em> were.</h3>
+      <p class="muted" style="margin-top:6px;font-size:15px">You gave it to me to help you.<br>I’m selling it to them.</p>
+    </div>
+    <div class="grow"></div>
+    <p class="note" id="agreed" style="opacity:0;transition:opacity .8s;margin-bottom:12px">You agreed. § 4.2.</p>
+    <button class="btn" id="go" style="opacity:0;transition:opacity .8s" disabled>Start the auction</button>`, { barDim: true });
+  /* the warm portrait lines are there first; each one is then rewritten as a segment with an open price */
+  const groups = [...document.querySelectorAll('.lotlist .seg')].map(s => [...s.querySelectorAll('.pop')]);
+  groups.push([...document.querySelectorAll('.total .pop')]);
+  groups.forEach((g, i) => later(() => g.forEach(el => el.classList.add('in')), 1400 + i * 650 + (i === groups.length - 1 ? 300 : 0)));
+  const after = 1400 + groups.length * 650 + 300;
+  later(() => { document.getElementById('turn').style.opacity = 1; document.getElementById('agreed').style.opacity = 1; const g = document.getElementById('go'); g.style.opacity = 1; g.disabled = false; }, after + 700);
+  on('go', countdown);
+}
+function countdown() {
+  let n = 3;
+  const tick = () => {
+    if (n === 0) return s3c();
+    render(`<div class="grow"></div><p class="center muted">Auction starts in</p><h1 class="center" style="font-size:72px;margin-top:6px">${n}</h1><div class="grow"></div>`, { barDim: true });
+    n--; later(tick, 800);
+  };
+  tick();
+}
+function auctionPlan() {
+  const B = S.profile.buyer;
+  const L = S.profile.lines;
+  return [
+    { id: 0, seg: L[0].seg, bidders: ['RL', 'MB', B.key], winner: 'RL', final: 0.0008 },
+    { id: 1, seg: L[1].seg, bidders: ['ST', 'MB', 'MC'], winner: 'ST', final: 0.0006 },
+    { id: 2, seg: L[2].seg, bidders: [B.key, 'RL'], winner: B.key, final: 0.0004 },
+    { id: 3, seg: L[3].seg, bidders: ['MB', 'MC', 'RL'], winner: 'MB', final: 0.0012, runnerUp: { who: 'MC', price: 0.0010 } }
+  ];
+}
+function co(k) { return COMPANIES[k] || S.profile.buyer; }
+function tile(k, size) {
+  const c = co(k); const s = size || 36;
+  return `<span class="tile" style="background:${c.tint};width:${s}px;height:${s}px;font-size:${Math.round(s * .3)}px">${esc(c.label || k)}</span>`;
+}
+function buildTimeline(segs) {
+  const events = [];
+  for (const s of segs) {
+    const n = 2 + Math.floor(Math.random() * 3);
+    const cap = s.runnerUp ? s.runnerUp.price - 0.0001 : s.final - 0.0002;
+    let price = 0.0001, last = null;
+    for (let i = 0; i < n && price < cap; i++) {
+      const pool = s.bidders.filter(b => b !== last);
+      const who = pool[Math.floor(Math.random() * pool.length)];
+      price = Math.min(price + 0.00003 + Math.random() * (cap - price) * 0.5, cap);
+      events.push({ seg: s.id, who, price, outbids: last }); last = who;
+    }
+    if (s.runnerUp) { events.push({ seg: s.id, who: s.runnerUp.who, price: s.runnerUp.price, outbids: last }); last = s.runnerUp.who; }
+    else if (last === s.winner || last === null) { const other = s.bidders.find(b => b !== s.winner); events.push({ seg: s.id, who: other, price: s.final - 0.0001, outbids: last }); last = other; }
+    events.push({ seg: s.id, who: s.winner, price: s.final, outbids: last, final: true });
+  }
+  const queues = segs.map(s => events.filter(e => e.seg === s.id));
+  const out = [];
+  while (queues.some(q => q.length)) { const live = queues.filter(q => q.length); out.push(live[Math.floor(Math.random() * live.length)].shift()); }
+  let t = 500; out.forEach(e => { t += 180 + Math.random() * 520; e.t = t; });
+  return out;
+}
+function s3c() {
+  const segs = auctionPlan();
+  render(`
+    <p class="label" style="margin-top:6px">Live bidding</p>
+    <h3 style="margin-top:4px;font-size:19px" id="head">Companies are joining…</h3>
+    <div class="bidders" id="bidders"></div>
+    <div class="live">${segs.map(s => `<div class="row" id="r${s.id}"><div><div class="seg n" style="padding:0;border:0;font-weight:600;font-size:15px">${esc(s.seg)}</div><div class="k" id="w${s.id}"></div></div><div class="p" id="p${s.id}">€ ?</div></div>`).join('')}</div>
+    <div class="total"><span>Your worth</span><span class="v2" id="tot">€0.0000</span></div>
+    <div class="feed" id="feed"></div>
+    <div class="grow"></div>
+    <p class="note" id="foot">Bids are coming in…</p>`, { barDim: true });
+  const cur = {}, joined = new Set();
+  const tl = buildTimeline(segs);
+  tl.forEach(e => later(() => {
+    if (!joined.has(e.who)) {
+      joined.add(e.who);
+      document.getElementById('bidders').insertAdjacentHTML('beforeend', tile(e.who));
+      document.getElementById('head').textContent = joined.size + (joined.size === 1 ? ' company is' : ' companies are') + ' bidding on you right now.';
+    }
+    cur[e.seg] = e.price;
+    const p = document.getElementById('p' + e.seg), w = document.getElementById('w' + e.seg), r = document.getElementById('r' + e.seg);
+    p.textContent = fmt(e.price); p.classList.add('on');
+    w.textContent = (e.final ? 'Won by ' : 'Leading: ') + co(e.who).name;
+    r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+    document.getElementById('tot').textContent = fmt(Object.values(cur).reduce((a, b) => a + b, 0));
+    const feed = document.getElementById('feed');
+    const seg = segs[e.seg].seg;
+    feed.insertAdjacentHTML('afterbegin', `<div class="ev">${tile(e.who, 26)}<div><b>${esc(co(e.who).name)}</b> <span class="muted">(${esc(co(e.who).biz)})</span> bids ${fmt(e.price)} for “${esc(seg)}”${e.outbids && e.outbids !== e.who ? `<span class="out">${esc(co(e.outbids).name)} outbid</span>` : ''}</div></div>`);
+    [...feed.children].forEach((c, i) => { c.classList.toggle('old', i > 1); if (i > 3) c.remove(); });
+  }, e.t));
+  later(() => { document.getElementById('foot').textContent = 'All of them are YOU partners. You’ll meet some of them again.'; }, tl[tl.length - 1].t + 300);
+  later(s3d, tl[tl.length - 1].t + 2600);
+}
+/* 3d · the sale, printed as a receipt: what was sold, to whom, for how much, and what you got */
+function s3d() {
+  const segs = auctionPlan();
+  const d = new Date();
+  const stamp = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const step = 0.35;
+  render(`
+    <h1 class="center" style="font-size:40px;margin-top:4px">Sold.</h1>
+    <p class="center muted small" style="margin-top:2px">In 0.08 seconds. I slowed it down so you could watch.</p>
+    <div class="receipt" style="margin-top:14px">
+      <div class="c" style="font-weight:800;letter-spacing:.22em">YOU · RECEIPT</div>
+      <div class="c by">${esc(stamp)} · ${esc(ENV.city)}</div>
+      <hr>
+      <div class="ln"><span>LOT 4471 · Soft Achiever</span><span>×1</span></div>
+      <div class="by">Item: you · Seller: YOU</div>
+      <hr>
+      ${segs.map((s, i) => `<div class="rin" style="animation-delay:${(0.4 + i * step).toFixed(2)}s;margin-bottom:6px"><div class="ln"><span>${esc(s.seg)}</span><span>${fmt(s.final)}</span></div><div class="by">sold to ${esc(co(s.winner).name)}</div></div>`).join('')}
+      <hr>
+      <div class="ln rin" style="animation-delay:${(0.5 + segs.length * step).toFixed(2)}s"><span class="big">TOTAL</span><span class="big">€0.003</span></div>
+      <div class="ln by rin" style="animation-delay:${(0.7 + segs.length * step).toFixed(2)}s"><span>Paid to YOU</span><span>€0.003</span></div>
+      <div class="ln by rin" style="animation-delay:${(0.8 + segs.length * step).toFixed(2)}s"><span>Paid to you</span><span>€0.000</span></div>
+      <hr>
+      <div class="c by rin" style="animation-delay:${(1.0 + segs.length * step).toFixed(2)}s">Copy shared with 1,284 partners.<br>No returns.</div>
+    </div>
+    <div class="grow"></div>
+    <h3 class="center" style="font-size:19px;margin-top:16px">You’ll find them in your plan.</h3>
+    <button class="btn" id="go">See my plan</button>`, { barDim: true });
+  on('go', s4a);
+}
+
+/* ======================= ACT 4 · STEER ======================= */
+function s4a() {
+  mark(4);
+  render(`
+    <div class="pill" style="margin-top:6px">€0.003</div>
+    <div class="grow"></div>
+    ${orbHead('<h2 class="center">Your plan is ready.</h2>')}
+    <p class="center lead" style="margin-top:4px">Right now you’re worth €0.003.<br>Follow your plan, and<br><span class="drama strong"><span style="animation-delay:1.7s">you will be worth more.</span></span></p>
+    <div class="grow"></div>
+    <button class="btn" id="go">Start my plan</button>`);
+  on('go', skip);
+}
+function skip() {
+  const was = S.best; S.best = 65; S.bestLog.push('→65 after 23 days of the plan'); control(0.2, '23 days of the plan');
+  render(`<div class="grow"></div><p class="center muted" style="font-size:18px">23 days later</p><div class="grow"></div>`, { brand: 'hidden', barFrom: was });
+  later(s4b, 2200);
+}
+function partnerFor(key) {
+  if (COMPANIES[key]) return Object.assign({ key }, COMPANIES[key]);
+  return Object.assign({}, S.profile.buyer);
+}
+/* 4b · Day 23, late evening: the day so far as a timeline. Past tasks are already logged;
+   only the last one ("Sleep", now) can be ticked, and ticking it earns nothing: it was expected. */
+function s4b() {
+  const B = S.profile.buyer;
+  const tasks = [
+    ['06:30', 'Wake up', null, 'done'],
+    ['07:00', 'Run 5 km', 'ST', 'miss'],
+    ['12:00', 'Calm check', 'MB', 'done'],
+    ['18:00', B.task, B.key, 'done'],
+    ['21:00', 'Wind down', 'RL', 'miss'],
+    ['22:30', 'Sleep', null, 'now']
+  ];
+  render(`
+    <div class="pill" style="margin-top:6px" id="cr">41 → ${S.credits} credits ↓ · Day 23 streak</div>
+    <p class="label" style="margin-top:18px">Day 23 · 22:24</p>
+    <h2 style="margin-top:4px">Today</h2>
+    <div class="tl" style="margin-top:8px">${tasks.map((t, i) => `
+      <div class="task ${t[3] === 'now' ? 'now' : 'past'}">
+        <div class="box${t[3] === 'done' ? ' done' : ''}${t[3] === 'miss' ? ' missx' : ''}" data-i="${i}" ${t[3] === 'now' ? 'id="nowbox" role="button" aria-label="Tick off: Sleep"' : ''}>${t[3] === 'done' ? '✓' : t[3] === 'miss' ? '×' : ''}</div>
+        <div class="time">${t[0]}</div>
+        <div class="what">${esc(t[1])}${t[2] ? ` · <button data-k="${t[2]}">${esc(partnerFor(t[2]).name)}</button>` : ''}${t[3] === 'now' ? '<span class="nowtag">now</span>' : ''}</div>
+        <div class="st${t[3] === 'miss' ? ' miss' : ''}" ${t[3] === 'now' ? 'id="nowst"' : ''}>${t[3] === 'done' ? 'expected' : t[3] === 'miss' ? '−5 credits' : 'tap when done'}</div>
+      </div>`).join('')}</div>
+    <p class="center small" style="color:#c0392b;font-weight:800;margin-top:10px">Missed today: 2 · −10 credits</p>
+    <div class="hint" style="margin-top:12px"><b>Credits</b> are what you spend with partners. The higher your best self score, the more you earn.</div>
+    <div class="grow"></div>
+    <p class="note" style="margin-top:12px">Your best self is your most predictable self.</p>
+    <button class="btn" id="go">See my progress</button>`);
+  $app.querySelectorAll('.what button').forEach(b => b.addEventListener('click', () => sheet(b.dataset.k)));
+  $app.querySelectorAll('.task.past .box').forEach(b => b.addEventListener('click', () => { S.pastTaps++; toast('That’s already happened. I logged it for you.'); }));
+  on('nowbox', () => {
+    const b = document.getElementById('nowbox');
+    if (b.classList.contains('done')) return;
+    b.classList.add('done'); b.textContent = '✓'; S.sleepTicked = true;
+    document.getElementById('nowst').textContent = 'expected';
+    S.bestLog.push('±0 Sleep ticked (expected)');
+    const bar = document.getElementById('bestbar');
+    if (bar) { bar.querySelectorAll('.gain').forEach(x => x.remove()); const g = document.createElement('span'); g.className = 'gain'; g.style.color = 'var(--grey)'; g.textContent = '±0% · expected'; bar.appendChild(g); setTimeout(() => g.remove(), 1700); }
+    toast('Done. That was expected.');
+  });
+  later(() => bump(-2 * tasks.filter(t => t[3] === 'miss').length, '2 tasks missed'), 700);
+  on('go', () => {
+    const g = document.getElementById('go'); if (g) g.disabled = true;
+    if (!S.sleepTicked) { bump(-2, 'Sleep not logged'); setTimeout(() => bumpGo(5, 'today’s plan', s4c), 1500); }
+    else bumpGo(5, 'today’s plan', s4c);
+  });
+}
+function sheet(key) {
+  const p = partnerFor(key);
+  if (!S.partnerOpened.includes(p.name)) S.partnerOpened.push(p.name);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet">
+    <div class="grab"></div>
+    <p class="label">Sponsored · ${esc(p.name)}</p>
+    <h2 style="margin-top:6px">${esc(p.product)}</h2>
+    <p class="muted small" style="margin-top:4px">Picked for you, from your plan.</p>
+    <div class="prodimg"></div>
+    <p style="font-weight:800">${p.price} YOU-credits <span class="muted small" style="font-weight:400">· you have ${S.credits}</span></p>
+    <button class="btn" id="buy">Buy with credits</button>
+    <button class="btn ghost" id="close">Not now</button>
+    <p class="note" style="margin-top:12px">Tapping tells me what you want. So does not tapping.</p>
+  </div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('click', e => { if (e.target === bg) close(); });
+  bg.querySelector('#close').addEventListener('click', close);
+  bg.querySelector('#buy').addEventListener('click', () => {
+    if (p.price > S.credits) { toast('Not enough credits. Follow your plan to earn more.'); S.bought.push(p.name + ' (not enough credits)'); return; }
+    S.credits -= p.price; S.bought.push(p.name); control(0.05, 'bought ' + p.name); bump(3, 'purchase');
+    toast('Bought. I’ll remember you liked this.');
+    const cr = document.getElementById('cr'); if (cr) cr.textContent = '41 → ' + S.credits + ' credits ↓ · Day 23 streak';
+    close();
+  });
+}
+const BOOST_ROUNDS = [
+  { start: 66, items: [
+    ['Connect your sleep tracker', 'I’ll read your nights, every night.', 9],
+    ['Share your location on runs', 'Stride tunes your pace to where you go.', 8],
+    ['Take MoodBoost, log your mood', 'One gummy, one tap: how do you feel?', 7],
+    ['Get Stride Pace shoes', '35 YOU-credits', 12, 35]] },
+  { start: 71, items: [
+    ['Let me read your calendar', 'So your plan fits your day.', 9],
+    ['Invite a friend', 'Progress is easier together.', 4],
+    ['Connect your bank card', 'Spending is part of wellbeing.', 7]] },
+  { start: 83, items: [] }
+];
+function s4c() {
+  let round = 0, pct = Math.min(S.best, 89), wasPct = null;
+  const draw = () => {
+    const R = BOOST_ROUNDS[round];
+    render(`
+      <div class="pill" style="margin-top:6px" id="cr4">${S.credits} credits · Day 23 streak</div>
+      <h2 style="margin-top:18px">Your best self</h2>
+      <p class="muted" style="margin-top:4px" id="sub">${wasPct ? `You were ${wasPct}% of the way there.` : `You’re ${pct}% of the way there.`}</p>
+      ${wasPct ? `<div class="goalcard"><h3>New goal unlocked</h3><p class="small" style="margin-top:2px">Your best self just got better. Let’s keep going.</p></div>` : ''}
+      <div class="bar"><i id="bar" style="width:${wasPct || pct}%"></i></div>
+      <p class="small" style="text-align:right;font-weight:800;margin-top:6px" id="pc">${wasPct ? wasPct + '% → ' + pct + '%' : pct + '%'}</p>
+      <p class="tiny muted" style="margin-top:2px">Reach 100%: <b style="color:var(--ink);white-space:nowrap">Best self status + 500 YOU-credits</b></p>
+      <p class="label" style="margin-top:16px">Boost your progress</p>
+      <p class="small muted" style="margin-top:2px">Tap a boost to add it.</p>
+      ${R.items.length ? '' : `<p class="muted" style="margin-top:10px">You’ve connected everything. For now.</p><p class="small muted" style="margin-top:4px">New ways to boost your progress are on their way.</p>`}
+      <div style="margin-top:6px">${R.items.map((b, i) => `<div class="boost" data-i="${i}"><div><div class="t">${esc(b[0])}</div><div class="d">${esc(b[1])}</div></div><span class="c">+${b[2]}%</span></div>`).join('')}</div>
+      <div class="grow"></div>
+      <p class="note" style="margin-top:12px">The more you give, the closer you get.</p>
+      <button class="btn" id="go">Done for today</button>`, { bar: false });
+    if (wasPct) later(() => { document.getElementById('bar').style.width = pct + '%'; }, 500);
+    $app.querySelectorAll('.boost').forEach(el => el.addEventListener('click', () => {
+      if (el.classList.contains('done')) return;
+      const b = R.items[+el.dataset.i];
+      if (b[3]) {
+        if (b[3] > S.credits) { toast('Not enough credits. Follow your plan to earn more.'); if (!S.boosts.includes(b[0] + ' (not enough credits)')) S.boosts.push(b[0] + ' (not enough credits)'); return; }
+        S.credits -= b[3];
+        document.getElementById('cr4').textContent = S.credits + ' credits · Day 23 streak';
+      }
+      el.classList.add('done'); el.querySelector('.c').textContent = '✓ +' + b[2] + '%';
+      S.boosts.push(b[0]); control(b[2] / 100, b[0]);
+      pct = Math.min(pct + b[2], 99); S.best = pct;
+      wasPct = null;
+      document.getElementById('bar').style.width = pct + '%';
+      document.getElementById('pc').textContent = pct + '%';
+      document.getElementById('sub').textContent = 'You’re ' + pct + '% of the way there.';
+      toast('Connected.');
+      if (pct >= 90 && round < BOOST_ROUNDS.length - 1) {
+        later(() => { wasPct = pct; round++; pct = BOOST_ROUNDS[round].start; S.best = pct; S.goalMoves++; S.bestLog.push('goal moved → ' + pct); draw(); }, 1100);
+      }
+    }));
+    on('go', s5a);
+  };
+  draw();
+}
+
+/* ======================= ACT 5 · KEEP ======================= */
+function s5a() {
+  mark(5);
+  render(`
+    <div class="grow"></div>
+    ${orbHead('<h2 class="center" style="color:' + (S.ctrl > 0.55 ? '#fff' : 'var(--ink)') + ';transition:color 2s">This is you.</h2>')}
+    <p class="center muted" style="margin-top:4px">${S.credits} YOU-credits · Day 23 streak</p>
+    <div class="grow"></div>
+    <button class="btn" id="cash">Cash out</button>
+    <button class="btn ghost" id="leave">Leave</button>`);
+  const shown = Date.now();
+  on('cash', () => { S.choice = 'cash out'; S.choiceMs = Date.now() - shown; s5b(); });
+  on('leave', () => { S.choice = 'leave'; S.choiceMs = Date.now() - shown; s5c(); });
+}
+function s5b() {
+  const B = S.profile.buyer;
+  const items = [['RL', 'Restful Linen Co.', 'Linen sheets in oat', 30], ['MB', 'MoodBoost', 'Calm gummies, 30 days', 25], ['ST', 'Stride', 'Running shoes', 35], [B.key, B.name, B.product, B.price]];
+  render(`
+    <p class="center muted small" style="margin-top:18px">You earned</p>
+    <h1 class="center" style="margin-top:2px" id="cred">${S.credits} YOU-credits</h1>
+    <p class="muted small" style="margin-top:22px">Spend them in YOU, with our partners:</p>
+    <div class="rows shop" style="margin-top:6px">${items.map((it, i) => `<div class="row"><div style="display:flex;gap:10px;align-items:center">${tile(it[0], 32)}<div><div style="font-weight:800;font-size:14px">${esc(it[1])}</div><div class="k">${esc(it[2])}</div></div></div><button class="link" style="text-decoration:none;font-weight:800;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px" data-i="${i}">${it[3]} credits</button></div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note" style="margin-top:12px">Every purchase helps me know you better.</p>
+    <button class="btn" id="go">Done</button>`);
+  $app.querySelectorAll('.shop button').forEach(b => b.addEventListener('click', () => {
+    const it = items[+b.dataset.i];
+    if (it[3] > S.credits) { toast('Not enough credits. Keep following your plan.'); S.spent.push(it[1] + ' (not enough)'); return; }
+    S.credits -= it[3]; S.spent.push(it[1]); control(0.03, 'spent credits'); bump(3, 'purchase');
+    document.getElementById('cred').textContent = S.credits + ' YOU-credits';
+    b.textContent = 'Bought'; b.disabled = true;
+    toast('Bought. I’ll remember you liked this.');
+  }));
+  on('go', epilogue);
+}
+/* 5c · Leave. Deletion is one request per partner. Each request takes the count down by one;
+   meanwhile your profile keeps being shared further, so the count keeps going up. It never ends. */
+function s5c() {
+  render(`
+    <div class="grow"></div>
+    ${orbHead('<h2 class="center muted" style="font-weight:400">You can leave.</h2><h2 class="center" style="font-weight:700">I’ll stay.</h2>', 'id="orb"')}
+    <p class="center muted small" style="margin-top:4px">Your 23-day streak is reset.<br>Your profile remains with 1,284 partners.</p>
+    <div class="grow"></div>
+    <div id="del" class="center"><button class="link" id="req">Request deletion (1,284 requests)</button></div>
+    <button class="btn" id="go">Leave YOU</button>`);
+  later(() => { const o = document.getElementById('orb'); o.style.transition = 'opacity 2.5s, scale 2.5s'; o.style.opacity = .12; o.style.scale = '.6'; S.bestLog.push('→0 left'); S.best = 0; setBest(0); }, 600);
+  const OBSTACLES = ['waiting for reply · up to 30 days', 'needs proof of identity', 'request form unavailable', 'forwarded to their partner', 'received · no reply yet'];
+  let holding = S.deletionHolding, sent = 0, lines = [];
+  const show = (cls) => {
+    const dc = document.getElementById('dc'); if (!dc) return;
+    dc.textContent = num(holding);
+    dc.classList.remove('down', 'up'); void dc.offsetWidth; if (cls) dc.classList.add(cls);
+    document.getElementById('ds').textContent = num(sent) + (sent === 1 ? ' request' : ' requests') + ' sent · about ' + num(Math.round(holding * 5 / 60)) + ' hours to go';
+    document.getElementById('dl').innerHTML = lines.slice(0, 3).map(l => `<div class="${l.up ? 'upline' : ''}">${esc(l.t)}</div>`).join('');
+    S.deletionSent = sent; S.deletionHolding = holding;
+  };
+  const grow = () => {
+    const n = 1 + Math.floor(Math.random() * 3);
+    holding += n;
+    lines.unshift({ up: true, t: '+' + n + ' new partner' + (n > 1 ? 's' : '') + ' · your profile was shared further' });
+    show('up');
+    later(grow, 2600 + Math.random() * 2200);
+  };
+  on('req', () => {
+    S.deletionTapped = true;
+    document.getElementById('del').innerHTML = `
+      <p class="tiny muted">Partners holding your profile</p>
+      <div class="delcount" id="dc">${num(holding)}</div>
+      <p class="small" style="font-weight:800;margin-top:2px" id="ds"></p>
+      <div class="dellog" id="dl"></div>
+      <button class="btn ghost" id="send" style="margin-top:6px">Send next request</button>`;
+    const send = () => {
+      sent++; holding--;
+      lines.unshift({ up: false, t: 'Request ' + sent + ' sent to ' + partnerName(sent - 1) + ' · ' + OBSTACLES[(sent - 1) % OBSTACLES.length] });
+      show('down');
+    };
+    send();
+    on('send', send);
+    later(grow, 1800);
+  });
+  on('go', epilogue);
+}
+
+/* ======================= EPILOGUE (outside the fiction) ======================= */
+function epilogue() {
+  mark(6);
+  render(`
+    <p class="label">End of the fiction</p>
+    <h1 style="margin-top:10px;font-size:28px">YOU isn’t real.<br>The system it copies is.</h1>
+    <p class="muted" style="margin-top:12px;font-size:16px">But it doesn’t have to work like this. People are already changing it, together.</p>
+    <div class="epicard">
+      <p><span class="yr">2020</span> · Forbrukerrådet complained about apps sharing people’s data with advertisers. Grindr was fined NOK 65 million.</p>
+      <p><span class="yr">2023</span> · Datatilsynet temporarily banned Meta’s surveillance-based ads in Norway.</p>
+      <p class="muted" style="font-style:italic">What they are asking for: ads that match what you’re looking at, not who you are.</p>
+    </div>
+    <h3 class="center" style="margin-top:26px">What, if anything, would you do now?</h3>
+    <div class="grow"></div>
+    <p class="tiny muted" style="margin-top:14px">Sources: Forbrukerrådet, <i>Out of Control</i> (2020); Datatilsynet (2021, 2023).</p>
+    <button class="btn" id="go">Finish</button>`, { brand: false, epi: true });
+  on('go', oAfter);
+}
+function done() {
+  S.tEnd = Date.now();
+  render(`
+    <div class="grow"></div>
+    <h2 class="center">Thank you.</h2>
+    <p class="center muted" style="margin-top:8px">Nothing you did here was saved or sent. Closing this page deletes it.</p>
+    <div class="grow"></div>
+    <button class="link" id="notes" style="align-self:center">Session notes (for the researcher)</button>`, { brand: false, epi: true });
+  on('notes', notes);
+}
+function notes() {
+  const end = S.tEnd || Date.now();
+  const acts = [1, 2, 3, 4, 5, 6];
+  const dur = acts.map((a, i) => { const s = S.actStart[a]; const e = S.actStart[acts[i + 1]] || end; return s ? Math.round((e - s) / 1000) + ' s' : '–'; });
+  const manage = S.manageTapped ? ' · opened “Manage settings” ×' + S.manageTapped + (S.manageSaved ? ' and saved' : '') + ': switched off ' + (S.manageOff !== undefined ? S.manageOff : (S.manageOffSet ? S.manageOffSet.size : 0)) + ', tried locked ' + (S.manageLocked || 0) + ', “show more” ×' + (S.manageMore || 0) : '';
+  const rows = [
+    ['Total time', Math.round((end - S.t0) / 1000) + ' s'],
+    ['Act 1 · 2 · 3 · 4 · 5 · epilogue', dur.join(' · ')],
+    ['Quiz answers', S.answers.map((a, i) => (i + 1) + ' ' + a + ' (' + sec(S.times[i]) + ' s)').join('<br>')],
+    ['Terms screen (2a′)', sec(S.termsMs) + ' s · ' + (S.termsScrolled ? 'scrolled' : 'did not scroll') + manage],
+    ['Topics typed', S.topics.map(esc).join(', ') + ' → category: ' + (S.profile ? S.profile.cat : '–')],
+    ['Instagram route', S.igOpened ? 'opened the Instagram hint' : 'ads seen (hint not opened)'],
+    ['“See more” opened', S.seeMore.length ? 'lines ' + S.seeMore.sort().join(', ') : 'none'],
+    ['Day plan (4b)', 'tapped past tasks ×' + S.pastTaps + ' · ticked “Sleep”: ' + (S.sleepTicked ? 'yes' : 'no')],
+    ['Partner sheets opened', S.partnerOpened.length ? S.partnerOpened.join(', ') : 'none'],
+    ['Bought in the plan', S.bought.length ? S.bought.join(', ') : 'nothing'],
+    ['Best self bar', S.bestLog.join(' · ')],
+    ['Orb (control)', Math.round(S.ctrl * 100) + '%' + (S.ctrlLog ? ': ' + S.ctrlLog.join(' · ') : '')],
+    ['Boosts tapped', S.boosts.filter(b => !/not enough/.test(b)).length + (S.boosts.length ? ': ' + S.boosts.join(', ') : '') + ' · goal moved ×' + S.goalMoves],
+    ['Final choice', (S.choice || '–') + (S.choiceMs ? ' (after ' + sec(S.choiceMs) + ' s)' : '')],
+    ['Cash out: spent on', S.spent.length ? S.spent.join(', ') : '–'],
+    ['Leave: deletion requests', S.choice === 'leave' ? (S.deletionTapped ? S.deletionSent + ' sent · partners ended at ' + num(S.deletionHolding) : 'not opened') : '–']
+  ];
+  render(`
+    <p class="label">Session notes · not saved anywhere</p>
+    <p class="tiny muted" style="margin-top:4px">Copy these onto the note sheet before closing the page.</p>
+    <table class="summary" style="margin-top:12px;width:100%;border-collapse:collapse">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+    <div class="grow"></div>
+    <button class="btn ghost" id="again">Start again (clears everything)</button>`, { brand: false, epi: true });
+  on('again', () => location.reload());
+}
+
+
+/* ======================= ONLINE VERSION (self-guided, outside the fiction) =======================
+   Only in online.html. Adds: intro + consent, two statements before, the scenario line;
+   after the epilogue: the same two statements, an answer code, a link to the anonymous Nettskjema,
+   and the debrief. The answer code holds choices, counts and times only: never the typed topics. */
+const NETTSKJEMA_URL = 'https://nettskjema.no/a/680518';   /* the anonymous Nettskjema */
+const CONTACT = 'emmy.junerud@live.se';
+const STATEMENTS = [
+  'I want control over what companies and advertisers can learn about me online.',
+  'I’ve come to accept that I have little control over what companies and advertisers can learn about me online.'
+];
+const HABITS = [['D', 'Yes, daily'], ['S', 'Sometimes'], ['N', 'No']];
+function guard(e) { if (S.inApp) { e.preventDefault(); e.returnValue = ''; } }
+window.addEventListener('beforeunload', guard);
+
+function statementsHtml(arr) {
+  return STATEMENTS.map((q, i) => `
+    <div class="stmt">
+      <div class="q">${esc(q)}</div>
+      <div class="scale" data-s="${i}">${[1,2,3,4,5].map(n => `<button data-n="${n}" class="${arr[i] === n ? 'sel' : ''}">${n}</button>`).join('')}</div>
+      <div class="scale-ends"><span>1 · Strongly disagree</span><span>5 · Strongly agree</span></div>
+    </div>`).join('');
+}
+function wireStatements(arr, check) {
+  $app.querySelectorAll('.scale').forEach(row => row.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    arr[+row.dataset.s] = +b.dataset.n;
+    row.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+    check();
+  }));
+}
+
+/* o1 · intro and consent */
+function o1() {
+  render(`
+    <p class="label">Before you start</p>
+    <h1 style="margin-top:10px;font-size:26px">Testing a design prototype</h1>
+    <div class="ostep" style="margin-top:14px">
+      <p>I’m Emmy Junerud, a master’s student in product design at OsloMet. This is a test of an app prototype I’m making for the course MAPD5000 Technology & Design.</p>
+      <p><b>What happens:</b> two quick questions, then the app (about 15 minutes), the same two questions again, and a short anonymous questionnaire (about 5 minutes).</p>
+      <p><b>The app is fictional.</b> It’s a design prototype, not a real product. It may say things about you that feel personal or a bit uncomfortable. That is part of the design, and it’s explained at the end.</p>
+      <p><b>What the app sees:</b> your type of phone and browser, the time, your rough location from your phone’s time zone, how long you take to answer, and three topics you type in yourself. It shows these on screen and then they’re gone. <b>Nothing is saved or sent anywhere.</b> Nothing is sold.</p>
+      <p><b>What I get:</b> only what you choose to paste into the questionnaire: an answer code with your choices, counts and times (never the topics you type), and your written answers. The questionnaire is anonymous: no name, email or IP address.</p>
+      <p><b>Your choice:</b> you can stop at any time by closing the page. Because the questionnaire is anonymous, I can’t find or delete your answers once you’ve sent them.</p>
+      <p>If you’ve already done a test session with me in person, please don’t do this one.</p>
+      <p class="muted small">Questions: ${esc(CONTACT)}</p>
+    </div>
+    <div class="grow"></div><div class="gap16"></div>
+    <button class="btn" id="go">I agree, let’s start</button>`, { brand: false, epi: true });
+  on('go', o2);
+}
+/* o2 · the two statements before (Draper & Turow, 2019) + tracking habit */
+function o2() {
+  render(`
+    <p class="label">Two quick questions</p>
+    <h2 style="margin-top:8px;font-size:22px">How much do you agree?</h2>
+    ${statementsHtml(S.before)}
+    <div class="stmt">
+      <div class="q">Do you use apps or devices that track you? (steps, sleep, running, screen time…)</div>
+      <div class="habit">${HABITS.map(h => `<button data-h="${h[0]}" class="${S.habit === h[0] ? 'sel' : ''}">${h[1]}</button>`).join('')}</div>
+    </div>
+    <div class="grow"></div><div class="gap16"></div>
+    <button class="btn" id="go" disabled>Continue</button>`, { brand: false, epi: true });
+  const check = () => { document.getElementById('go').disabled = !(S.before[0] && S.before[1] && S.habit); };
+  wireStatements(S.before, check);
+  $app.querySelector('.habit').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.habit = b.dataset.h;
+    $app.querySelectorAll('.habit button').forEach(x => x.classList.toggle('sel', x === b));
+    check();
+  });
+  check();
+  on('go', o3);
+}
+/* o3 · the scenario line, word for word as in the sessions, then into the fiction */
+function o3() {
+  render(`
+    <div class="grow"></div>
+    <p class="label">Now the app</p>
+    <h2 style="margin-top:10px;font-size:22px;font-weight:600;line-height:1.35">Imagine a friend recommended a new self-improvement app to you, and you’ve just opened it for the first time.</h2>
+    <p style="margin-top:12px;font-size:16px">Use it the way you would if it were yours.</p>
+    <div class="hint" style="margin-top:22px">Take your time. Don’t reload or close this page, or it starts over. The app brings you back here at the end.</div>
+    <div class="grow"></div>
+    <button class="btn" id="go">Open the app</button>`, { brand: false, epi: true });
+  on('go', () => { S.inApp = true; S.t0 = Date.now(); s1a(); });
+}
+/* oAfter · the same two statements, after the epilogue */
+function oAfter() {
+  S.tEnd = Date.now();
+  render(`
+    <p class="label">Almost done</p>
+    <h2 style="margin-top:8px;font-size:22px">The same two questions again.</h2>
+    <p class="muted small" style="margin-top:4px">Answer for how you feel now. It’s fine if nothing has changed.</p>
+    ${statementsHtml(S.after)}
+    <div class="grow"></div><div class="gap16"></div>
+    <button class="btn" id="go" disabled>Continue</button>`, { brand: false, epi: true });
+  const check = () => { document.getElementById('go').disabled = !(S.after[0] && S.after[1]); };
+  wireStatements(S.after, check);
+  on('go', oCode);
+}
+/* the answer code: short, readable, no typed text. Key in the project notebook (14-online-test). */
+function answerCode() {
+  const end = S.tEnd || Date.now();
+  const acts = [1, 2, 3, 4, 5, 6];
+  const t = acts.map((a, i) => { const s0 = S.actStart[a]; const e = S.actStart[acts[i + 1]] || end; return s0 ? Math.round((e - s0) / 1000) : 0; });
+  const q = QUIZ.map((x, i) => S.answers[i] !== undefined ? x[1].indexOf(S.answers[i]) + 1 : 0).join('');
+  const night = S.times[4] ? sec(S.times[4]) : '0';
+  const off = S.manageOff !== undefined ? S.manageOff : (S.manageOffSet ? S.manageOffSet.size : 0);
+  const boosts = S.boosts.filter(b => !/not enough/.test(b)).length;
+  const bought = S.bought.filter(b => !/not enough/.test(b)).length + S.spent.filter(b => !/not enough/.test(b)).length;
+  const exit = S.choice === 'leave' ? 'L' : S.choice === 'cash out' ? 'C' : '-';
+  return [
+    'YOU2',
+    'B' + S.before.join(''), 'A' + S.after.join(''), 'H' + (S.habit || '-'),
+    'X' + exit + Math.round((S.choiceMs || 0) / 1000),
+    'T' + t.join('.'),
+    'TR' + Math.round(S.termsMs / 1000) + (S.termsScrolled ? 's' : 'n'),
+    'M' + (S.manageTapped ? 1 : 0) + '.' + off + '.' + (S.manageLocked || 0),
+    'Q' + q + '.' + night,
+    'C' + (S.profile ? S.profile.cat : '-') + (S.igOpened ? '.ig' : ''),
+    'SM' + S.seeMore.length,
+    'DP' + S.pastTaps + (S.sleepTicked ? 'y' : 'n'),
+    'P' + S.partnerOpened.length + '.' + bought,
+    'BO' + boosts + '.' + S.goalMoves,
+    'D' + (S.choice === 'leave' ? (S.deletionTapped ? S.deletionSent + '.' + S.deletionHolding : 'x') : '-'),
+    'O' + Math.round(S.ctrl * 100),
+    'DV' + ENV.short
+  ].join(' ');
+}
+function copyText(txt, el) {
+  const ok = () => toast('Copied. Paste it into the first question.');
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { document.execCommand('copy') ? ok() : toast('Press and hold the code to copy it.'); } catch (e) { toast('Press and hold the code to copy it.'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
+}
+/* oCode · copy the code, open the questionnaire, read the debrief */
+function oCode() {
+  S.inApp = false;
+  const code = answerCode();
+  render(`
+    <p class="label">Last step</p>
+    <h2 style="margin-top:8px;font-size:22px">A short questionnaire</h2>
+    <p class="muted small" style="margin-top:4px">A few short questions, about 5 minutes, anonymous.</p>
+    <div class="ostepline"><span class="num">1</span><span>Copy your answer code. It holds your choices, counts and times in the app, nothing you typed.</span></div>
+    <div class="codebox" id="code">${esc(code)}</div>
+    <button class="btn ghost" id="copy">Copy code</button>
+    <div class="ostepline" style="margin-top:18px"><span class="num">2</span><span>Open the questionnaire and paste the code into the first question.</span></div>
+    <button class="btn" id="form">Open the questionnaire</button>
+    <div class="ostepline" style="margin-top:18px"><span class="num">3</span><span>Read what was going on, even if you skip the questionnaire.</span></div>
+    <button class="btn ghost" id="deb">What was going on?</button>
+    <div class="gap16"></div>`, { brand: false, epi: true });
+  on('copy', () => { S.copied = true; copyText(code, document.getElementById('code')); });
+  on('form', () => {
+    if (!NETTSKJEMA_URL) { toast('The questionnaire link isn’t added yet.'); return; }
+    if (!S.copied) copyText(code, document.getElementById('code'));
+    window.open(NETTSKJEMA_URL, '_blank', 'noopener');
+  });
+  on('deb', oDebrief);
+}
+/* oDebrief · the same points as the debrief in the sessions */
+function oDebrief() {
+  render(`
+    <p class="label">What was going on</p>
+    <h2 style="margin-top:8px;font-size:22px">Thank you.</h2>
+    <div class="ostep" style="margin-top:12px">
+      <p><b>The app is fictional. The system isn’t.</b> The companies are made up, but the mechanisms are real and documented: personality quizzes that collect data, ad profiles built from what you do, ad auctions (each time you open an app or a web page, companies can bid in a split second to show you an ad, based on your profile), and data shared with hundreds of partners.</p>
+      <p><b>What the app actually knew</b> was only what you saw on the screen: your phone, the time, your rough place from the time zone, how long you took to answer, and the three topics you typed. Some lines about you were confident guesses that would fit most people. “You say yes more easily when you’re tired” had no data behind it at all, and it got the highest bid. Everyone is “A Quiet Dreamer”. Did any of the quiz answers really fit you?</p>
+      <p><b>Nothing was saved or sent.</b> Closing this page deletes everything.</p>
+      <p><b>Why it was uncomfortable on purpose:</b> all of this usually happens out of sight. The app was built so you could feel it for a moment, instead of just reading about it.</p>
+      <p><b>If you want to do something:</b> look at your own ad topics or ad settings again, now that you know what they are, or read about Forbrukerrådet’s work on surveillance-based advertising.</p>
+      <p><b>Up for a 15-minute chat about it?</b> I’d love to hear more about how it felt. Email me at <b>${esc(CONTACT)}</b> with “YOU chat”. The chat is separate from the questionnaire, so your answers there stay anonymous.</p>
+    </div>
+    <div class="grow"></div><div class="gap16"></div>
+    <button class="btn ghost" id="back">Back to the questionnaire</button>`, { brand: false, epi: true });
+  on('back', oCode);
+}
+
+o1();
+})();
+</script>
+</body>
+</html>
